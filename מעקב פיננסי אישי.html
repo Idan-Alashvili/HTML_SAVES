@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מעקב פיננסי אישי</title>
+<meta name="claude:search" content="מעקב פיננסי אישי בעברית: עו״ש, תיק השקעות, פנסיה, קופת גמל וקרן השתלמות. מסך בית עם שווי נקי, חלוקת הון וגרף לאורך זמן, וטאב עריכה לכל נושא. הנתונים נשמרים בדפדפן של המשתמש עם גיבוי לקובץ.">
+<meta name="theme-color" content="#1b2530">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="הכסף שלי">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{
+  --bg:#f4f6f8; --card:#fff; --ink:#1b2530; --muted:#66727f; --line:#e3e7ec;
+  --brand:#1f6f78; --brand-soft:#e3f1f2; --pos:#2e7d4f; --neg:#b3412e;
+  --c1:#1f6f78; --c2:#d08a2c; --c3:#5b6bbf; --c4:#8a5a9e; --c5:#4f9d69;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+header{background:var(--ink);color:#fff;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}
+header .sub{color:#aab6c2;font-size:13px}
+nav{display:flex;gap:4px;background:#fff;border-bottom:1px solid var(--line);padding:0 16px;overflow-x:auto;position:sticky;top:0;z-index:5}
+nav button{border:0;background:none;padding:14px 16px;font:inherit;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav button.on{color:var(--brand);border-bottom-color:var(--brand);font-weight:bold}
+main{max-width:1200px;margin:0 auto;padding:24px 16px 60px}
+section{display:none} section.on{display:block}
+h2{margin:0 0 4px;font-size:22px}
+.lead{color:var(--muted);margin:0 0 20px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card h3{margin:0 0 12px;font-size:16px}
+.kpi .lbl{color:var(--muted);font-size:13px}
+.kpi .val{font-size:26px;font-weight:bold;margin-top:6px;direction:ltr;text-align:right}
+.kpi .note{color:var(--muted);font-size:12px;margin-top:4px}
+.nav-card{cursor:pointer;transition:box-shadow .15s,border-color .15s;position:relative}
+.nav-card:hover{border-color:var(--brand);box-shadow:0 4px 14px rgba(31,111,120,.12)}
+.nav-card .go{position:absolute;left:16px;top:16px;color:var(--brand);font-size:13px}
+.nav-card .bar{height:4px;border-radius:2px;margin:-18px -18px 14px;border-radius:12px 12px 0 0}
+.row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.row:last-child{border-bottom:0}
+.row span:first-child{color:var(--muted)}
+.num{direction:ltr;unicode-bidi:isolate}
+.pos{color:var(--pos)} .neg{color:var(--neg)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+th{color:var(--muted);font-weight:normal;font-size:13px;background:#fafbfc}
+td.n{direction:ltr;text-align:left}
+th.n{text-align:left}
+.form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+input,select{font:inherit;padding:7px 9px;border:1px solid #cfd6dd;border-radius:8px;background:#fff;color:var(--ink);min-width:0}
+input[type=number]{width:120px;direction:ltr;text-align:right}
+input.w-s{width:90px} input.w-l{width:200px}
+.btn{font:inherit;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;background:var(--brand);color:#fff}
+.btn.ghost{background:var(--brand-soft);color:var(--brand)}
+.btn.danger{background:#fbe9e6;color:var(--neg)}
+.x{border:0;background:none;color:#a0a9b3;cursor:pointer;font-size:16px}
+.x:hover{color:var(--neg)}
+.settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.settings label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.settings input{width:100%}
+.empty{color:var(--muted);text-align:center;padding:24px;font-size:14px}
+.legend{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-left:6px}
+.donut-wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.hint{font-size:12px;color:var(--muted);margin-top:8px}
+.ro-tag{display:inline-block;background:#eef1f4;color:var(--muted);font-size:12px;padding:3px 8px;border-radius:20px;margin-right:8px;vertical-align:middle}
+.mt{margin-top:16px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:30;padding:16px}
+#modal.on{display:flex}
+#modal .box{background:#fff;border-radius:12px;padding:20px;max-width:360px;width:100%}
+#modal .act{display:flex;gap:8px;margin-top:16px;justify-content:flex-start}
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tbl table{min-width:560px}
+@media (max-width:640px){
+  body{font-size:14px}
+  header{padding:12px 14px} header h1{font-size:18px}
+  nav{padding:0 4px} nav button{padding:12px 10px}
+  main{padding:16px 10px 40px}
+  h2{font-size:19px}
+  .g2,.g3{grid-template-columns:1fr}
+  .g4{grid-template-columns:1fr 1fr;gap:10px}
+  .card{padding:14px}
+  .kpi .val{font-size:19px}
+  .nav-card .bar{margin:-14px -14px 12px}
+  .donut-wrap{justify-content:center}
+  .form label{flex:1 1 45%} .form input,.form select{width:100%}
+  .form .btn{flex:1 1 100%;padding:11px}
+  input,select{font-size:16px} /* prevents iOS zoom on focus */
+  .settings{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>מעקב פיננסי אישי</h1><div class="sub">הנתונים נשמרים מקומית בדפדפן שלך בלבד</div></div>
+  <div class="toolbar">
+    <button class="btn ghost" onclick="exportData()">גיבוי לקובץ</button>
+    <label class="btn ghost" style="cursor:pointer">שחזור מקובץ<input type="file" accept=".json" hidden onchange="importData(this)"></label>
+  </div>
+</header>
+<nav id="nav"></nav>
+<main>
+
+<!-- ===== HOME ===== -->
+<section id="home">
+  <h2>מסך בית <span class="ro-tag">תצוגה בלבד</span></h2>
+  <p class="lead">תמונת מצב כוללת. לחיצה על כרטיס מעבירה לטאב שבו מעדכנים את הנתונים.</p>
+  <div class="grid g4" id="homeKpis"></div>
+  <div class="grid g2 mt">
+    <div class="card"><h3>חלוקת ההון</h3><div id="homeDonut"></div></div>
+    <div class="card"><h3>שווי נקי לאורך זמן</h3><div id="homeTrend"></div></div>
+  </div>
+  <div class="grid g3 mt" id="homeCards"></div>
+</section>
+
+<!-- ===== SALARY ===== -->
+<section id="salary">
+  <h2>משכורת והפרשות</h2>
+  <p class="lead">האחוזים כאן קובעים את ההפקדות החודשיות לפנסיה ולקרן ההשתלמות.</p>
+  <div class="grid g2">
+    <div class="card">
+      <h3>משכורת</h3>
+      <div class="settings">
+        <label>ברוטו חודשי (₪)<input type="number" data-k="salary.gross"></label>
+        <label>נטו חודשי (₪)<input type="number" data-k="salary.net"></label>
+      </div>
+      <h3 class="mt">פנסיה (% מהברוטו)</h3>
+      <div class="settings">
+        <label>עובד<input type="number" step="0.1" data-k="salary.penEmp"></label>
+        <label>מעסיק – תגמולים<input type="number" step="0.1" data-k="salary.penEr"></label>
+        <label>מעסיק – פיצויים<input type="number" step="0.01" data-k="salary.penSev"></label>
+      </div>
+      <h3 class="mt">קרן השתלמות (% מהברוטו)</h3>
+      <div class="settings">
+        <label>עובד<input type="number" step="0.1" data-k="salary.hishEmp"></label>
+        <label>מעסיק<input type="number" step="0.1" data-k="salary.hishEr"></label>
+        <label>תקרת שכר להפרשה (₪, 0 = ללא)<input type="number" data-k="salary.hishCap"></label>
+      </div>
+      <p class="hint">ברירת מחדל: פנסיה 6% עובד, 6.5% תגמולי מעסיק, 6% פיצויים; השתלמות 2.5% עובד ו-7.5% מעסיק. עדכן לפי התלוש שלך.</p>
+    </div>
+    <div class="card">
+      <h3>פירוק ההפקדות החודשיות</h3>
+      <div id="salaryBreak"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CHECKING ===== -->
+<section id="checking">
+  <h2>עו"ש</h2>
+  <p class="lead">יתרה נוכחית = היתרה האחרונה שעדכנת + תנועות שנרשמו מאז.</p>
+  <div class="grid g4" id="chkKpis"></div>
+  <div class="grid g2 mt">
+    <div class="card">
+      <h3>עדכון יתרה מהבנק</h3>
+      <div class="form">
+        <label>תאריך<input type="date" id="chkBalD"></label>
+        <label>יתרה (₪)<input type="number" id="chkBalV"></label>
+        <button class="btn" onclick="addChkBal()">עדכן</button>
+      </div>
+      <h3 class="mt">הוספת תנועה</h3>
+      <div class="form">
+        <label>תאריך<input type="date" id="txD"></label>
+        <label>תיאור<input class="w-l" id="txDesc" placeholder="שכר דירה, משכורת..."></label>
+        <label>סוג<select id="txT"><option value="out">הוצאה</option><option value="in">הכנסה</option></select></label>
+        <label>סכום (₪)<input type="number" id="txA"></label>
+        <button class="btn" onclick="addTx()">הוסף</button>
+      </div>
+    </div>
+    <div class="card"><h3>הכנסות מול הוצאות לפי חודש</h3><div id="chkBars"></div></div>
+  </div>
+  <div class="card mt"><h3>תנועות</h3><div id="txTable"></div></div>
+</section>
+
+<!-- ===== PORTFOLIO ===== -->
+<section id="portfolio">
+  <h2>תיק השקעות</h2>
+  <p class="lead">עדכן מחירים נוכחיים ידנית. אחזקות בדולר מומרות לפי השער שתזין.</p>
+  <div class="grid g4" id="pfKpis"></div>
+  <div class="grid g2 mt">
+    <div class="card">
+      <h3>הוספת אחזקה</h3>
+      <div class="form">
+        <label>סימול<input class="w-s" id="hSym" placeholder="VOO"></label>
+        <label>שם<input id="hName" placeholder="S&P 500 ETF"></label>
+        <label>כמות<input type="number" class="w-s" id="hQty"></label>
+        <label>מחיר קנייה ממוצע<input type="number" class="w-s" id="hCost"></label>
+        <label>מחיר נוכחי<input type="number" class="w-s" id="hPrice"></label>
+        <label>מטבע<select id="hCur"><option>USD</option><option>ILS</option></select></label>
+        <button class="btn" onclick="addHolding()">הוסף</button>
+      </div>
+      <div class="settings mt">
+        <label>שער דולר (₪)<input type="number" step="0.01" data-k="portfolio.usd"></label>
+        <label>מזומן בתיק (₪)<input type="number" data-k="portfolio.cash"></label>
+      </div>
+      <div class="mt"><button class="btn ghost" onclick="snapPortfolio()">שמור תמונת מצב של שווי התיק להיום</button></div>
+      <p class="hint">תמונת מצב נשמרת להיסטוריה ומופיעה בגרף השווי הנקי במסך הבית.</p>
+    </div>
+    <div class="card"><h3>פיזור התיק</h3><div id="pfDonut"></div></div>
+  </div>
+  <div class="card mt"><h3>אחזקות</h3><div id="pfTable"></div></div>
+</section>
+
+<!-- ===== PENSION / GEMEL / HISH (generated) ===== -->
+<section id="pension"></section>
+<section id="gemel"></section>
+<section id="hish"></section>
+
+</main>
+
+<div id="toast"></div><div id="modal"><div class="box"><div id="mMsg"></div><div class="act"><button class="btn" id="mOk">אישור</button><button class="btn ghost" id="mNo">ביטול</button></div></div></div>
+<script>
+/* ---------- state ---------- */
+const KEY='personal-finance-tracker-v1';
+const TABS=[
+ {id:'home',name:'מסך בית'},
+ {id:'salary',name:'משכורת והפרשות'},
+ {id:'checking',name:'עו"ש'},
+ {id:'portfolio',name:'תיק השקעות'},
+ {id:'pension',name:'פנסיה'},
+ {id:'gemel',name:'קופת גמל'},
+ {id:'hish',name:'קרן השתלמות'}
+];
+const COLORS={checking:'var(--c3)',portfolio:'var(--c2)',pension:'var(--c1)',gemel:'var(--c4)',hish:'var(--c5)'};
+const HEX={checking:'#5b6bbf',portfolio:'#d08a2c',pension:'#1f6f78',gemel:'#8a5a9e',hish:'#4f9d69'};
+function blank(){return{
+ salary:{gross:0,net:0,penEmp:6,penEr:6.5,penSev:6,hishEmp:2.5,hishEr:7.5,hishCap:0},
+ checking:{bal:[],tx:[]},
+ portfolio:{holdings:[],cash:0,usd:3.6,history:[]},
+ pension:{fund:'',history:[],feeDep:0,feeAcc:0,ret:4,age:30,retAge:67,extra:0},
+ gemel:{fund:'',history:[],feeAcc:0,ret:4,monthly:0},
+ hish:{fund:'',history:[],feeAcc:0,ret:4,openDate:''}
+}}
+let S;
+try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=blank()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){} render()}
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2600)}
+function ask(m){return new Promise(res=>{$('mMsg').textContent=m;$('modal').classList.add('on');const done=v=>{$('modal').classList.remove('on');res(v)};$('mOk').onclick=()=>done(true);$('mNo').onclick=()=>done(false)})}
+const ils=v=>new Intl.NumberFormat('he-IL',{style:'currency',currency:'ILS',maximumFractionDigits:0}).format(v||0);
+const nf=(v,d=2)=>new Intl.NumberFormat('he-IL',{maximumFractionDigits:d}).format(v||0);
+const pct=v=>(v>=0?'+':'')+nf(v,1)+'%';
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const last=h=>h.length?[...h].sort((a,b)=>a.d<b.d?-1:1).at(-1):null;
+const fmtD=d=>d?d.split('-').reverse().join('/'):'';
+function get(path){return path.split('.').reduce((o,k)=>o[k],S)}
+function set(path,v){const ks=path.split('.');const k=ks.pop();ks.reduce((o,k)=>o[k],S)[k]=v}
+
+/* ---------- calculations ---------- */
+function deposits(){
+ const s=S.salary,g=+s.gross||0;
+ const hb=s.hishCap>0?Math.min(g,s.hishCap):g;
+ const pen={emp:g*s.penEmp/100,er:g*s.penEr/100,sev:g*s.penSev/100};
+ pen.total=pen.emp+pen.er+pen.sev+(+S.pension.extra||0);
+ const hish={emp:hb*s.hishEmp/100,er:hb*s.hishEr/100};hish.total=hish.emp+hish.er;
+ const gemel=+S.gemel.monthly||0;
+ return{pen,hish,gemel,total:pen.total+hish.total+gemel};
+}
+function chkBalance(){
+ const b=last(S.checking.bal);const base=b?b.v:0,from=b?b.d:'0000';
+ return base+S.checking.tx.filter(t=>t.d>from).reduce((a,t)=>a+t.a,0);
+}
+function hVal(h){return h.qty*h.price*(h.cur==='USD'?S.portfolio.usd:1)}
+function hCost(h){return h.qty*h.cost*(h.cur==='USD'?S.portfolio.usd:1)}
+function pfValue(){return S.portfolio.holdings.reduce((a,h)=>a+hVal(h),0)+(+S.portfolio.cash||0)}
+function pfCost(){return S.portfolio.holdings.reduce((a,h)=>a+hCost(h),0)}
+function fundVal(k){const l=last(S[k].history);return l?l.v:0}
+function totals(){return{checking:chkBalance(),portfolio:pfValue(),pension:fundVal('pension'),gemel:fundVal('gemel'),hish:fundVal('hish')}}
+function fv(pv,pmt,ratePct,feePct,years){
+ const r=((ratePct-feePct)/100)/12,n=Math.round(years*12);
+ if(n<=0)return pv; if(Math.abs(r)<1e-9)return pv+pmt*n;
+ return pv*Math.pow(1+r,n)+pmt*(Math.pow(1+r,n)-1)/r;
+}
+/* net-worth history: per month, last known value of each account */
+function nwHistory(){
+ const series={
+  checking:[...S.checking.bal],
+  portfolio:[...S.portfolio.history],
+  pension:[...S.pension.history],gemel:[...S.gemel.history],hish:[...S.hish.history]
+ };
+ const months=new Set();
+ Object.values(series).forEach(a=>a.forEach(p=>months.add(p.d.slice(0,7))));
+ months.add(today().slice(0,7));
+ const ms=[...months].sort();
+ const cur=totals(),thisM=today().slice(0,7);
+ return ms.map(m=>{
+  let sum=0;
+  for(const k in series){
+   if(m===thisM){sum+=cur[k];continue}
+   const pts=series[k].filter(p=>p.d.slice(0,7)<=m).sort((a,b)=>a.d<b.d?-1:1);
+   if(pts.length)sum+=pts.at(-1).v;
+  }
+  return{m,v:sum};
+ });
+}
+
+/* ---------- charts (pure SVG, offline) ---------- */
+function donut(items){
+ const tot=items.reduce((a,i)=>a+Math.max(i.v,0),0);
+ if(tot<=0)return '<div class="empty">אין עדיין נתונים להצגה</div>';
+ let a0=-Math.PI/2,paths='';const R=80,r=50,cx=95,cy=95;
+ items.filter(i=>i.v>0).forEach(i=>{
+  const ang=i.v/tot*Math.PI*2,a1=a0+ang,big=ang>Math.PI?1:0;
+  if(ang>=Math.PI*2-1e-6){paths+=`<circle cx="${cx}" cy="${cy}" r="${(R+r)/2}" fill="none" stroke="${i.c}" stroke-width="${R-r}"/>`;}
+  else{
+   const p=(rad,a)=>[cx+rad*Math.cos(a),cy+rad*Math.sin(a)];
+   const [x1,y1]=p(R,a0),[x2,y2]=p(R,a1),[x3,y3]=p(r,a1),[x4,y4]=p(r,a0);
+   paths+=`<path d="M${x1},${y1}A${R},${R} 0 ${big} 1 ${x2},${y2}L${x3},${y3}A${r},${r} 0 ${big} 0 ${x4},${y4}Z" fill="${i.c}" stroke="#fff" stroke-width="2"><title>${esc(i.n)}: ${ils(i.v)}</title></path>`;
+  }
+  a0=a1;
+ });
+ const leg=items.filter(i=>i.v>0).map(i=>`<div><i style="background:${i.c}"></i>${esc(i.n)} · <b class="num">${ils(i.v)}</b> <span style="color:var(--muted)">(${nf(i.v/tot*100,1)}%)</span></div>`).join('');
+ return `<div class="donut-wrap"><svg width="190" height="190" viewBox="0 0 190 190">${paths}<text x="95" y="92" text-anchor="middle" font-size="12" fill="#66727f">סה"כ</text><text x="95" y="112" text-anchor="middle" font-size="15" font-weight="bold" fill="#1b2530">${ils(tot)}</text></svg><div class="legend">${leg}</div></div>`;
+}
+function shortN(v){const a=Math.abs(v);return a>=1e6?nf(v/1e6,1)+'M':a>=1e3?nf(v/1e3,0)+'K':nf(v,0)}
+function lineChart(pts){
+ if(pts.length<2)return '<div class="empty">הגרף יופיע אחרי שיהיו עדכוני יתרה בלפחות שני חודשים שונים</div>';
+ const W=520,H=220,L=50,Rm=12,T=14,B=30;
+ const vs=pts.map(p=>p.v),mn=Math.min(0,...vs),mx=Math.max(...vs)*1.08||1;
+ const x=i=>L+i*(W-L-Rm)/(pts.length-1),y=v=>T+(1-(v-mn)/(mx-mn))*(H-T-B);
+ let g='';for(let k=0;k<=4;k++){const v=mn+(mx-mn)*k/4;g+=`<line x1="${L}" x2="${W-Rm}" y1="${y(v)}" y2="${y(v)}" stroke="#eef1f4"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#66727f">${shortN(v)}</text>`}
+ const step=Math.ceil(pts.length/8);
+ pts.forEach((p,i)=>{if(i%step===0||i===pts.length-1)g+=`<text x="${x(i)}" y="${H-10}" text-anchor="middle" font-size="11" fill="#66727f">${p.m.slice(5)}/${p.m.slice(2,4)}</text>`});
+ const d=pts.map((p,i)=>`${i?'L':'M'}${x(i)},${y(p.v)}`).join('');
+ const area=d+`L${x(pts.length-1)},${y(mn)}L${x(0)},${y(mn)}Z`;
+ const dots=pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="3.5" fill="#1f6f78"><title>${p.m}: ${ils(p.v)}</title></circle>`).join('');
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="direction:ltr">${g}<path d="${area}" fill="#1f6f78" opacity=".08"/><path d="${d}" fill="none" stroke="#1f6f78" stroke-width="2.5"/>${dots}</svg>`;
+}
+function barChart(rows){
+ if(!rows.length)return '<div class="empty">הוסף תנועות כדי לראות סיכום חודשי</div>';
+ const W=520,H=220,L=50,T=14,B=30,Rm=12;
+ const mx=Math.max(...rows.flatMap(r=>[r.in,r.out]))*1.1||1;
+ const gw=(W-L-Rm)/rows.length,bw=Math.min(22,gw/3);
+ const y=v=>T+(1-v/mx)*(H-T-B);
+ let g='';for(let k=0;k<=4;k++){const v=mx*k/4;g+=`<line x1="${L}" x2="${W-Rm}" y1="${y(v)}" y2="${y(v)}" stroke="#eef1f4"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#66727f">${shortN(v)}</text>`}
+ rows.forEach((r,i)=>{const cx=L+gw*i+gw/2;
+  g+=`<rect x="${cx-bw-1}" y="${y(r.in)}" width="${bw}" height="${y(0)-y(r.in)}" rx="3" fill="#2e7d4f"><title>הכנסות ${ils(r.in)}</title></rect>`;
+  g+=`<rect x="${cx+1}" y="${y(r.out)}" width="${bw}" height="${y(0)-y(r.out)}" rx="3" fill="#b3412e"><title>הוצאות ${ils(r.out)}</title></rect>`;
+  g+=`<text x="${cx}" y="${H-10}" text-anchor="middle" font-size="11" fill="#66727f">${r.m.slice(5)}/${r.m.slice(2,4)}</text>`;
+ });
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="direction:ltr">${g}</svg><div class="legend" style="flex-direction:row;gap:16px;margin-top:6px"><div><i style="background:#2e7d4f"></i>הכנסות</div><div><i style="background:#b3412e"></i>הוצאות</div></div>`;
+}
+const kpi=(l,v,n='',cls='')=>`<div class="card kpi"><div class="lbl">${l}</div><div class="val ${cls}">${v}</div>${n?`<div class="note">${n}</div>`:''}</div>`;
+const row=(a,b)=>`<div class="row"><span>${a}</span><b class="num">${b}</b></div>`;
+
+/* ---------- nav ---------- */
+let cur=location.hash.slice(1)||'home';
+function go(id){cur=id;location.hash=id;renderNav();document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+function renderNav(){$('nav').innerHTML=TABS.map(t=>`<button class="${t.id===cur?'on':''}" onclick="go('${t.id}')">${t.name}</button>`).join('')}
+
+/* ---------- HOME (read-only) ---------- */
+function renderHome(){
+ const t=totals(),d=deposits(),nw=Object.values(t).reduce((a,b)=>a+b,0);
+ const liquid=t.checking+t.portfolio;
+ const hist=nwHistory(),prev=hist.length>1?hist.at(-2).v:null;
+ const ch=prev?nw-prev:null;
+ $('homeKpis').innerHTML=
+  kpi('שווי נקי כולל',ils(nw),ch!==null?`<span class="${ch>=0?'pos':'neg'} num">${ch>=0?'+':''}${ils(ch)}</span> לעומת החודש הקודם`:'')+
+  kpi('נזיל (עו"ש + תיק)',ils(liquid),nw?nf(liquid/nw*100,0)+'% מסך ההון':'')+
+  kpi('חיסכון ארוך טווח',ils(t.pension+t.gemel+t.hish),'פנסיה, גמל והשתלמות')+
+  kpi('הפקדות חודשיות לחיסכון',ils(d.total),S.salary.gross?nf(d.total/S.salary.gross*100,1)+'% מהברוטו':'הזן משכורת בטאב משכורת');
+ const items=[['checking','עו"ש'],['portfolio','תיק השקעות'],['pension','פנסיה'],['gemel','קופת גמל'],['hish','קרן השתלמות']].map(([k,n])=>({n,v:t[k],c:HEX[k]}));
+ $('homeDonut').innerHTML=donut(items);
+ $('homeTrend').innerHTML=lineChart(hist);
+
+ const pl=pfValue()-(+S.portfolio.cash||0)-pfCost(),plp=pfCost()?pl/pfCost()*100:0;
+ const thisM=today().slice(0,7),mtx=S.checking.tx.filter(x=>x.d.slice(0,7)===thisM);
+ const mIn=mtx.filter(x=>x.a>0).reduce((a,x)=>a+x.a,0),mOut=-mtx.filter(x=>x.a<0).reduce((a,x)=>a+x.a,0);
+ const lu=k=>{const l=last(S[k].history);return l?fmtD(l.d):'—'};
+ const liq=S.hish.openDate?addYears(S.hish.openDate,6):null;
+ const card=(id,title,big,rows)=>`<div class="card nav-card" onclick="go('${id}')"><div class="bar" style="background:${HEX[id]||'#1b2530'}"></div><span class="go">לעריכה ←</span><h3>${title}</h3><div class="kpi"><div class="val" style="font-size:22px;margin:0 0 10px">${big}</div></div>${rows}</div>`;
+ $('homeCards').innerHTML=
+  card('checking','עו"ש',ils(t.checking),row('הכנסות החודש',ils(mIn))+row('הוצאות החודש',ils(mOut))+row('תזרים החודש',`<span class="${mIn-mOut>=0?'pos':'neg'}">${ils(mIn-mOut)}</span>`))+
+  card('portfolio','תיק השקעות',ils(t.portfolio),row('רווח/הפסד',`<span class="${pl>=0?'pos':'neg'}">${ils(pl)} (${pct(plp)})</span>`)+row('מספר אחזקות',S.portfolio.holdings.length)+row('מזומן בתיק',ils(S.portfolio.cash)))+
+  card('pension','פנסיה',ils(t.pension),row('הפקדה חודשית',ils(d.pen.total))+row('צבירה צפויה בפרישה',ils(pensionProj()))+row('עדכון אחרון',lu('pension')))+
+  card('gemel','קופת גמל',ils(t.gemel),row('הפקדה חודשית',ils(d.gemel))+row('דמי ניהול מצבירה',nf(S.gemel.feeAcc,2)+'%')+row('עדכון אחרון',lu('gemel')))+
+  card('hish','קרן השתלמות',ils(t.hish),row('הפקדה חודשית',ils(d.hish.total))+row('מועד נזילות',liq?fmtD(liq):'—')+row('עדכון אחרון',lu('hish')))+
+  `<div class="card nav-card" onclick="go('salary')"><div class="bar" style="background:#1b2530"></div><span class="go">לעריכה ←</span><h3>משכורת</h3><div class="kpi"><div class="val" style="font-size:22px;margin:0 0 10px">${ils(S.salary.gross)}</div></div>${row('נטו',ils(S.salary.net))+row('פנסיה (עובד+מעסיק)',nf(+S.salary.penEmp+ +S.salary.penEr+ +S.salary.penSev,2)+'%')+row('השתלמות (עובד+מעסיק)',nf(+S.salary.hishEmp+ +S.salary.hishEr,2)+'%')}</div>`;
+}
+function addYears(d,n){const x=new Date(d);x.setFullYear(x.getFullYear()+n);return x.toISOString().slice(0,10)}
+
+/* ---------- SALARY ---------- */
+function renderSalary(){
+ const d=deposits(),s=S.salary;
+ $('salaryBreak').innerHTML=
+  '<h3 style="font-size:14px;color:var(--muted)">פנסיה</h3>'+row('עובד ('+s.penEmp+'%)',ils(d.pen.emp))+row('מעסיק – תגמולים ('+s.penEr+'%)',ils(d.pen.er))+row('מעסיק – פיצויים ('+s.penSev+'%)',ils(d.pen.sev))+(S.pension.extra?row('הפקדה עצמאית נוספת',ils(S.pension.extra)):'')+row('<b>סה"כ פנסיה</b>',ils(d.pen.total))+
+  '<h3 class="mt" style="font-size:14px;color:var(--muted)">קרן השתלמות</h3>'+row('עובד ('+s.hishEmp+'%)',ils(d.hish.emp))+row('מעסיק ('+s.hishEr+'%)',ils(d.hish.er))+row('<b>סה"כ השתלמות</b>',ils(d.hish.total))+
+  '<h3 class="mt" style="font-size:14px;color:var(--muted)">גמל</h3>'+row('הפקדה חודשית (מוגדרת בטאב גמל)',ils(d.gemel))+
+  '<h3 class="mt" style="font-size:14px;color:var(--muted)">סיכום</h3>'+row('סה"כ לחיסכון בחודש',ils(d.total))+row('מתוכם יוצא מהשכר שלך',ils(d.pen.emp+d.hish.emp+d.gemel));
+}
+
+/* ---------- CHECKING ---------- */
+function addChkBal(){const d=$('chkBalD').value||today(),v=parseFloat($('chkBalV').value);if(isNaN(v))return toast('הזן יתרה');S.checking.bal.push({id:uid(),d,v});$('chkBalV').value='';save()}
+function addTx(){const d=$('txD').value||today(),a=parseFloat($('txA').value),desc=$('txDesc').value.trim();if(isNaN(a)||a<=0)return toast('הזן סכום חיובי');S.checking.tx.push({id:uid(),d,desc,a:$('txT').value==='out'?-a:a});$('txA').value='';$('txDesc').value='';save()}
+function delTx(id){S.checking.tx=S.checking.tx.filter(t=>t.id!==id);save()}
+function delBal(id){S.checking.bal=S.checking.bal.filter(t=>t.id!==id);save()}
+function renderChecking(){
+ const b=chkBalance(),lb=last(S.checking.bal);
+ const byM={};S.checking.tx.forEach(t=>{const m=t.d.slice(0,7);byM[m]=byM[m]||{m,in:0,out:0};t.a>0?byM[m].in+=t.a:byM[m].out-=t.a});
+ const rows=Object.values(byM).sort((a,b)=>a.m<b.m?-1:1).slice(-12);
+ const avgOut=rows.length?rows.reduce((a,r)=>a+r.out,0)/rows.length:0,avgIn=rows.length?rows.reduce((a,r)=>a+r.in,0)/rows.length:0;
+ $('chkKpis').innerHTML=kpi('יתרה נוכחית',ils(b),lb?'עדכון בנק אחרון: '+fmtD(lb.d):'עוד לא הוזנה יתרה',b<0?'neg':'')+kpi('הכנסה חודשית ממוצעת',ils(avgIn))+kpi('הוצאה חודשית ממוצעת',ils(avgOut))+kpi('חיסכון חודשי ממוצע',ils(avgIn-avgOut),avgIn?nf((avgIn-avgOut)/avgIn*100,0)+'% מההכנסה':'',avgIn-avgOut>=0?'pos':'neg');
+ $('chkBars').innerHTML=barChart(rows);
+ const all=[...S.checking.tx.map(t=>({...t,k:'tx'})),...S.checking.bal.map(x=>({...x,k:'bal'}))].sort((a,b)=>a.d>b.d?-1:1);
+ $('txTable').innerHTML=all.length?`<div class="tbl"><table><tr><th>תאריך</th><th>תיאור</th><th class="n">סכום</th><th></th></tr>${all.map(t=>t.k==='bal'
+  ?`<tr style="background:#f7fafb"><td>${fmtD(t.d)}</td><td><i>עדכון יתרה מהבנק</i></td><td class="n"><b>${ils(t.v)}</b></td><td><button class="x" onclick="delBal('${t.id}')">✕</button></td></tr>`
+  :`<tr><td>${fmtD(t.d)}</td><td>${esc(t.desc)}</td><td class="n ${t.a>=0?'pos':'neg'}">${ils(t.a)}</td><td><button class="x" onclick="delTx('${t.id}')">✕</button></td></tr>`).join('')}</table></div>`:'<div class="empty">אין תנועות עדיין</div>';
+}
+
+/* ---------- PORTFOLIO ---------- */
+function addHolding(){
+ const h={id:uid(),sym:$('hSym').value.trim().toUpperCase(),name:$('hName').value.trim(),qty:parseFloat($('hQty').value),cost:parseFloat($('hCost').value),price:parseFloat($('hPrice').value),cur:$('hCur').value};
+ if(!h.sym||isNaN(h.qty)||isNaN(h.cost))return toast('הזן סימול, כמות ומחיר קנייה');
+ if(isNaN(h.price))h.price=h.cost;
+ S.portfolio.holdings.push(h);['hSym','hName','hQty','hCost','hPrice'].forEach(i=>$(i).value='');save();
+}
+async function delHolding(id){if(await ask('למחוק את האחזקה?')){S.portfolio.holdings=S.portfolio.holdings.filter(h=>h.id!==id);save()}}
+function updH(id,f,v){const h=S.portfolio.holdings.find(h=>h.id===id);h[f]=parseFloat(v)||0;save()}
+function snapPortfolio(){const d=today();S.portfolio.history=S.portfolio.history.filter(p=>p.d!==d);S.portfolio.history.push({d,v:pfValue()});save();toast('נשמר: '+ils(pfValue()))}
+function renderPortfolio(){
+ const v=pfValue(),c=pfCost(),pl=v-(+S.portfolio.cash||0)-c;
+ $('pfKpis').innerHTML=kpi('שווי התיק',ils(v))+kpi('עלות',ils(c))+kpi('רווח/הפסד',ils(pl),pct(c?pl/c*100:0),pl>=0?'pos':'neg')+kpi('אחזקות',S.portfolio.holdings.length,'מזומן: '+ils(S.portfolio.cash));
+ const pal=['#d08a2c','#1f6f78','#5b6bbf','#8a5a9e','#4f9d69','#c2603f','#3d8fb5','#9a8f3a','#7a7f86'];
+ const items=S.portfolio.holdings.map((h,i)=>({n:h.sym,v:hVal(h),c:pal[i%pal.length]})).sort((a,b)=>b.v-a.v);
+ if(S.portfolio.cash>0)items.push({n:'מזומן',v:+S.portfolio.cash,c:'#b8c0c8'});
+ $('pfDonut').innerHTML=donut(items);
+ const hs=S.portfolio.holdings;
+ $('pfTable').innerHTML=hs.length?`<div class="tbl"><table><tr><th>סימול</th><th>שם</th><th>מטבע</th><th class="n">כמות</th><th class="n">מחיר קנייה</th><th class="n">מחיר נוכחי</th><th class="n">שווי (₪)</th><th class="n">רווח/הפסד</th><th class="n">משקל</th><th></th></tr>${hs.map(h=>{const val=hVal(h),p=val-hCost(h),pp=hCost(h)?p/hCost(h)*100:0;return`<tr><td><b>${esc(h.sym)}</b></td><td>${esc(h.name)}</td><td>${h.cur}</td>
+  <td class="n"><input type="number" class="w-s" value="${h.qty}" onchange="updH('${h.id}','qty',this.value)"></td>
+  <td class="n"><input type="number" class="w-s" value="${h.cost}" onchange="updH('${h.id}','cost',this.value)"></td>
+  <td class="n"><input type="number" class="w-s" value="${h.price}" onchange="updH('${h.id}','price',this.value)"></td>
+  <td class="n">${ils(val)}</td><td class="n ${p>=0?'pos':'neg'}">${ils(p)}<br><small>${pct(pp)}</small></td><td class="n">${v?nf(val/v*100,1):0}%</td>
+  <td><button class="x" onclick="delHolding('${h.id}')">✕</button></td></tr>`}).join('')}</table></div><p class="hint">אפשר לעדכן כמות ומחירים ישירות בטבלה.</p>`:'<div class="empty">הוסף אחזקה ראשונה</div>';
+}
+
+/* ---------- FUNDS (pension / gemel / hish) ---------- */
+const FUND={
+ pension:{title:'פנסיה',lead:'הזן יתרה מהדוח של קרן הפנסיה. ההפקדה החודשית מחושבת מהמשכורת.'},
+ gemel:{title:'קופת גמל',lead:'קופת גמל להשקעה או גמל תגמולים. ההפקדה החודשית מוגדרת כאן.'},
+ hish:{title:'קרן השתלמות',lead:'ההפקדה החודשית מחושבת מהמשכורת. הקרן נזילה 6 שנים מיום הפתיחה.'}
+};
+function addFund(k){const d=$(k+'D').value||today(),v=parseFloat($(k+'V').value);if(isNaN(v))return toast('הזן יתרה');S[k].history.push({id:uid(),d,v});$(k+'V').value='';save()}
+function delFund(k,id){S[k].history=S[k].history.filter(p=>p.id!==id);save()}
+function monthlyOf(k){const d=deposits();return k==='pension'?d.pen.total:k==='hish'?d.hish.total:d.gemel}
+function pensionProj(){const p=S.pension;return fv(fundVal('pension'),deposits().pen.total*(1-(+p.feeDep||0)/100),+p.ret,+p.feeAcc,(+p.retAge)-(+p.age))}
+function buildFund(k){
+ const f=FUND[k],extra=k==='pension'
+  ?`<label>דמי ניהול מהפקדה %<input type="number" step="0.01" data-k="pension.feeDep"></label><label>הפקדה עצמאית נוספת (₪/חודש)<input type="number" data-k="pension.extra"></label><label>גיל נוכחי<input type="number" data-k="pension.age"></label><label>גיל פרישה<input type="number" data-k="pension.retAge"></label>`
+  :k==='gemel'?`<label>הפקדה חודשית (₪)<input type="number" data-k="gemel.monthly"></label><label>שנים לתחזית<input type="number" data-k="gemel.years"></label>`
+  :`<label>תאריך פתיחת הקרן<input type="date" data-k="hish.openDate"></label>`;
+ $(k).innerHTML=`<h2>${f.title}</h2><p class="lead">${f.lead}</p>
+ <div class="grid g4" id="${k}Kpis"></div>
+ <div class="grid g2 mt">
+  <div class="card"><h3>פרטי הקופה</h3><div class="settings">
+   <label>שם הקופה / מסלול<input data-k="${k}.fund" data-t="text"></label>
+   <label>דמי ניהול מצבירה %<input type="number" step="0.01" data-k="${k}.feeAcc"></label>
+   <label>תשואה שנתית משוערת %<input type="number" step="0.1" data-k="${k}.ret"></label>
+   ${extra}</div>
+   <h3 class="mt">עדכון יתרה</h3>
+   <div class="form"><label>תאריך<input type="date" id="${k}D"></label><label>יתרה (₪)<input type="number" id="${k}V"></label><button class="btn" onclick="addFund('${k}')">עדכן</button></div>
+  </div>
+  <div class="card"><h3>יתרה לאורך זמן</h3><div id="${k}Chart"></div></div>
+ </div>
+ <div class="card mt"><h3>היסטוריית עדכונים</h3><div id="${k}Table"></div></div>`;
+}
+function renderFund(k){
+ const s=S[k],v=fundVal(k),m=monthlyOf(k),h=[...s.history].sort((a,b)=>a.d<b.d?-1:1);
+ const first=h[0];let k3='';
+ if(k==='pension'){k3=kpi('צבירה צפויה בגיל '+s.retAge,ils(pensionProj()),'הערכה גסה, בערכים נומינליים')}
+ else if(k==='gemel'){const y=+s.years||10;k3=kpi('תחזית בעוד '+y+' שנים',ils(fv(v,m,+s.ret,+s.feeAcc,y)),'הערכה גסה, בערכים נומינליים')}
+ else{const liq=s.openDate?addYears(s.openDate,6):null;const left=liq?Math.ceil((new Date(liq)-new Date())/864e5):null;k3=kpi('מועד נזילות',liq?fmtD(liq):'—',liq?(left>0?'בעוד '+nf(left/30.4,0)+' חודשים':'הקרן נזילה'):'הזן תאריך פתיחה',left!==null&&left<=0?'pos':'')}
+ const growth=first&&h.length>1?v-first.v:null;
+ $(k+'Kpis').innerHTML=kpi('יתרה נוכחית',ils(v),h.length?'עדכון אחרון: '+fmtD(h.at(-1).d):'עוד לא הוזנה יתרה')+kpi('הפקדה חודשית',ils(m),k==='gemel'?'':'מחושב מטאב משכורת')+k3+kpi('שינוי מאז העדכון הראשון',growth===null?'—':ils(growth),first?'מ-'+fmtD(first.d):'',growth>=0?'pos':'neg');
+ const byM={};h.forEach(p=>byM[p.d.slice(0,7)]=p.v);
+ $(k+'Chart').innerHTML=lineChart(Object.entries(byM).map(([m,v])=>({m,v})));
+ $(k+'Table').innerHTML=h.length?`<div class="tbl"><table><tr><th>תאריך</th><th class="n">יתרה</th><th class="n">שינוי</th><th></th></tr>${h.map((p,i)=>`<tr><td>${fmtD(p.d)}</td><td class="n">${ils(p.v)}</td><td class="n ${i&&p.v-h[i-1].v>=0?'pos':'neg'}">${i?ils(p.v-h[i-1].v):''}</td><td><button class="x" onclick="delFund('${k}','${p.id}')">✕</button></td></tr>`).reverse().join('')}</table></div>`:'<div class="empty">אין עדכונים עדיין</div>';
+}
+
+/* ---------- bound inputs ---------- */
+function bindInputs(){
+ document.querySelectorAll('[data-k]').forEach(el=>{
+  const v=get(el.dataset.k);if(document.activeElement!==el)el.value=v??'';
+  if(!el._b){el._b=1;el.addEventListener('change',()=>{set(el.dataset.k,el.type==='number'?(parseFloat(el.value)||0):el.value);save()})}
+ });
+}
+
+/* ---------- backup ---------- */
+async function exportData(){
+ const json=JSON.stringify(S,null,1),name='finance-backup-'+today()+'.json';
+ try{if(window.claude&&claude.use){const dl=await claude.use('downloads');if(dl){await dl.save({filename:name,data:json});toast('הגיבוי נשמר');return}}}catch(e){}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast('קובץ הגיבוי ירד');}catch(e){toast('לא הצלחתי לשמור קובץ')}
+}
+function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{let d;try{d=JSON.parse(r.result)}catch(e){return toast('קובץ לא תקין')}if(!await ask('לשחזר מהקובץ? הנתונים הנוכחיים יוחלפו.'))return;S=Object.assign(blank(),d);save();toast('הנתונים שוחזרו')};r.readAsText(f);inp.value=''}
+
+/* ---------- render ---------- */
+['pension','gemel','hish'].forEach(buildFund);
+if(S.gemel.years===undefined)S.gemel.years=10;
+function render(){renderHome();renderSalary();renderChecking();renderPortfolio();['pension','gemel','hish'].forEach(renderFund);bindInputs()}
+['chkBalD','txD','pensionD','gemelD','hishD'].forEach(i=>$(i).value=today());
+render();go(TABS.some(t=>t.id===cur)?cur:'home');
+</script>
+</body>
+</html>
